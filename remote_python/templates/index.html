@@ -257,6 +257,36 @@
             grid-column: 1 / -1;
         }
         
+        .btn-sm {
+            padding: 5px 10px;
+            font-size: 0.8em;
+            margin: 2px;
+        }
+        
+        .btn-outline {
+            background: transparent;
+            border: 2px solid #007bff;
+            color: #007bff;
+        }
+        
+        .btn-outline:hover {
+            background: #007bff;
+            color: white;
+        }
+        
+        .jog-controls, .shuttle-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            margin-top: 10px;
+        }
+        
+        .jog-row, .shuttle-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 5px;
+        }
+        
         @media (max-width: 768px) {
             .grid {
                 grid-template-columns: 1fr;
@@ -359,6 +389,65 @@
                     <div class="config-item">
                         <span>Freq. envoi (ms):</span>
                         <input type="number" class="config-input" id="joystick-frequency" value="50" min="10" max="200">
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Jog et Shuttle -->
+            <div class="panel">
+                <h2>⚡ Jog & Shuttle</h2>
+                
+                <div class="config-section">
+                    <h3>Jog (Ajustements fins)</h3>
+                    <div class="config-item">
+                        <span>Pas:</span>
+                        <input type="number" class="config-input" id="jog-step" value="100" min="1" max="10000">
+                    </div>
+                    
+                    <div class="jog-controls">
+                        <div class="jog-row">
+                            <button class="btn btn-sm btn-outline" onclick="jogAxis('pan', -1)">PAN-</button>
+                            <button class="btn btn-sm btn-outline" onclick="jogAxis('pan', 1)">PAN+</button>
+                        </div>
+                        <div class="jog-row">
+                            <button class="btn btn-sm btn-outline" onclick="jogAxis('tilt', -1)">TILT-</button>
+                            <button class="btn btn-sm btn-outline" onclick="jogAxis('tilt', 1)">TILT+</button>
+                        </div>
+                        <div class="jog-row">
+                            <button class="btn btn-sm btn-outline" onclick="jogAxis('zoom', -1)">ZOOM-</button>
+                            <button class="btn btn-sm btn-outline" onclick="jogAxis('zoom', 1)">ZOOM+</button>
+                        </div>
+                        <div class="jog-row">
+                            <button class="btn btn-sm btn-outline" onclick="jogAxis('slide', -1)">SLIDE-</button>
+                            <button class="btn btn-sm btn-outline" onclick="jogAxis('slide', 1)">SLIDE+</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="config-section">
+                    <h3>Shuttle (Vitesse variable)</h3>
+                    <div class="config-item">
+                        <span>Vitesse max:</span>
+                        <input type="number" class="config-input" id="shuttle-speed" value="5000" min="100" max="50000">
+                    </div>
+                    
+                    <div class="shuttle-controls">
+                        <div class="shuttle-row">
+                            <button class="btn btn-sm btn-outline" onclick="shuttleAxis('pan', -1)">PAN-</button>
+                            <button class="btn btn-sm btn-outline" onclick="shuttleAxis('pan', 1)">PAN+</button>
+                        </div>
+                        <div class="shuttle-row">
+                            <button class="btn btn-sm btn-outline" onclick="shuttleAxis('tilt', -1)">TILT-</button>
+                            <button class="btn btn-sm btn-outline" onclick="shuttleAxis('tilt', 1)">TILT+</button>
+                        </div>
+                        <div class="shuttle-row">
+                            <button class="btn btn-sm btn-outline" onclick="shuttleAxis('zoom', -1)">ZOOM-</button>
+                            <button class="btn btn-sm btn-outline" onclick="shuttleAxis('zoom', 1)">ZOOM+</button>
+                        </div>
+                        <div class="shuttle-row">
+                            <button class="btn btn-sm btn-outline" onclick="shuttleAxis('slide', -1)">SLIDE-</button>
+                            <button class="btn btn-sm btn-outline" onclick="shuttleAxis('slide', 1)">SLIDE+</button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -633,6 +722,55 @@
             document.getElementById('joystick-knob').style.transform = 'translate(-50%, -50%)';
             
             alert('Joystick désactivé');
+        }
+        
+        // Jog (ajustements fins)
+        function jogAxis(axis, direction) {
+            const step = parseInt(document.getElementById('jog-step').value) || 100;
+            const value = step * direction;
+            
+            // Mettre à jour la position actuelle
+            const axisIndex = ['pan', 'tilt', 'zoom', 'slide'].indexOf(axis);
+            if (axisIndex !== -1) {
+                currentPositions[axisIndex] += value;
+                
+                // Mettre à jour le slider
+                const slider = document.getElementById(`${axis}-slider`);
+                const valueDisplay = document.getElementById(`${axis}-value`);
+                
+                slider.value = currentPositions[axisIndex];
+                valueDisplay.textContent = currentPositions[axisIndex];
+            }
+            
+            // Envoyer la commande jog
+            fetch('/api/jog', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    axis: axis,
+                    value: value
+                })
+            });
+        }
+        
+        // Shuttle (vitesse variable)
+        function shuttleAxis(axis, direction) {
+            const speed = parseInt(document.getElementById('shuttle-speed').value) || 5000;
+            const value = speed * direction;
+            
+            // Envoyer la commande shuttle
+            fetch('/api/jog', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    axis: axis,
+                    value: value
+                })
+            });
         }
         
         // Envoi de preset
