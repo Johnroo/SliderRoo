@@ -287,6 +287,67 @@
             gap: 5px;
         }
         
+        .jog-shuttle-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 20px 0;
+        }
+        
+        .jog-shuttle-wheel {
+            width: 120px;
+            height: 120px;
+            border: 3px solid #007bff;
+            border-radius: 50%;
+            position: relative;
+            background: #f8f9fa;
+            cursor: grab;
+            user-select: none;
+        }
+        
+        .jog-shuttle-wheel:active {
+            cursor: grabbing;
+        }
+        
+        .jog-shuttle-knob {
+            width: 20px;
+            height: 20px;
+            background: #007bff;
+            border-radius: 50%;
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            transition: transform 0.2s ease;
+        }
+        
+        .jog-shuttle-marks {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+        
+        .mark {
+            position: absolute;
+            width: 2px;
+            height: 8px;
+            background: #007bff;
+            transform-origin: center 60px;
+        }
+        
+        .mark-0 { transform: rotate(0deg); top: 0; left: 50%; margin-left: -1px; }
+        .mark-90 { transform: rotate(90deg); top: 50%; right: 0; margin-top: -4px; }
+        .mark-180 { transform: rotate(180deg); bottom: 0; left: 50%; margin-left: -1px; }
+        .mark-270 { transform: rotate(270deg); top: 50%; left: 0; margin-top: -4px; }
+        
+        .jog-shuttle-label {
+            margin-top: 10px;
+            font-weight: bold;
+            color: #007bff;
+        }
+        
         @media (max-width: 768px) {
             .grid {
                 grid-template-columns: 1fr;
@@ -398,56 +459,35 @@
                 <h2>⚡ Jog & Shuttle</h2>
                 
                 <div class="config-section">
-                    <h3>Jog (Ajustements fins)</h3>
+                    <h3>Contrôleur rotatif</h3>
                     <div class="config-item">
-                        <span>Pas:</span>
-                        <input type="number" class="config-input" id="jog-step" value="100" min="1" max="10000">
+                        <span>Mode:</span>
+                        <select class="config-input" id="jog-mode">
+                            <option value="jog">Jog (Fins)</option>
+                            <option value="shuttle">Shuttle (Rapide)</option>
+                        </select>
+                    </div>
+                    <div class="config-item">
+                        <span>Pas/Vitesse:</span>
+                        <input type="number" class="config-input" id="jog-value" value="100" min="1" max="10000">
                     </div>
                     
-                    <div class="jog-controls">
-                        <div class="jog-row">
-                            <button class="btn btn-sm btn-outline" onclick="jogAxis('pan', -1)">PAN-</button>
-                            <button class="btn btn-sm btn-outline" onclick="jogAxis('pan', 1)">PAN+</button>
+                    <div class="jog-shuttle-container">
+                        <div class="jog-shuttle-wheel" id="jog-shuttle-wheel">
+                            <div class="jog-shuttle-knob" id="jog-shuttle-knob"></div>
+                            <div class="jog-shuttle-marks">
+                                <div class="mark mark-0"></div>
+                                <div class="mark mark-90"></div>
+                                <div class="mark mark-180"></div>
+                                <div class="mark mark-270"></div>
+                            </div>
                         </div>
-                        <div class="jog-row">
-                            <button class="btn btn-sm btn-outline" onclick="jogAxis('tilt', -1)">TILT-</button>
-                            <button class="btn btn-sm btn-outline" onclick="jogAxis('tilt', 1)">TILT+</button>
-                        </div>
-                        <div class="jog-row">
-                            <button class="btn btn-sm btn-outline" onclick="jogAxis('zoom', -1)">ZOOM-</button>
-                            <button class="btn btn-sm btn-outline" onclick="jogAxis('zoom', 1)">ZOOM+</button>
-                        </div>
-                        <div class="jog-row">
-                            <button class="btn btn-sm btn-outline" onclick="jogAxis('slide', -1)">SLIDE-</button>
-                            <button class="btn btn-sm btn-outline" onclick="jogAxis('slide', 1)">SLIDE+</button>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="config-section">
-                    <h3>Shuttle (Vitesse variable)</h3>
-                    <div class="config-item">
-                        <span>Vitesse max:</span>
-                        <input type="number" class="config-input" id="shuttle-speed" value="5000" min="100" max="50000">
+                        <div class="jog-shuttle-label" id="jog-shuttle-label">Jog</div>
                     </div>
                     
-                    <div class="shuttle-controls">
-                        <div class="shuttle-row">
-                            <button class="btn btn-sm btn-outline" onclick="shuttleAxis('pan', -1)">PAN-</button>
-                            <button class="btn btn-sm btn-outline" onclick="shuttleAxis('pan', 1)">PAN+</button>
-                        </div>
-                        <div class="shuttle-row">
-                            <button class="btn btn-sm btn-outline" onclick="shuttleAxis('tilt', -1)">TILT-</button>
-                            <button class="btn btn-sm btn-outline" onclick="shuttleAxis('tilt', 1)">TILT+</button>
-                        </div>
-                        <div class="shuttle-row">
-                            <button class="btn btn-sm btn-outline" onclick="shuttleAxis('zoom', -1)">ZOOM-</button>
-                            <button class="btn btn-sm btn-outline" onclick="shuttleAxis('zoom', 1)">ZOOM+</button>
-                        </div>
-                        <div class="shuttle-row">
-                            <button class="btn btn-sm btn-outline" onclick="shuttleAxis('slide', -1)">SLIDE-</button>
-                            <button class="btn btn-sm btn-outline" onclick="shuttleAxis('slide', 1)">SLIDE+</button>
-                        </div>
+                    <div class="control-buttons">
+                        <button class="btn btn-primary" onclick="startJogShuttle()">▶️ Activer</button>
+                        <button class="btn btn-danger" onclick="stopJogShuttle()">⏹️ Arrêter</button>
                     </div>
                 </div>
             </div>
@@ -600,12 +640,17 @@
         let joystickActive = false;
         let joystickInterval = null;
         let joystickPosition = { x: 0, y: 0 };
+        let jogShuttleActive = false;
+        let jogShuttleAngle = 0;
+        let jogShuttleStartAngle = 0;
+        let jogShuttleIsDragging = false;
         
         // Initialisation
         document.addEventListener('DOMContentLoaded', function() {
             updateStatus();
             setupSliders();
             setupJoystick();
+            setupJogShuttle();
             updateSliderLimits();
             updateConfigFields();
             updatePresetButtons();
@@ -755,22 +800,108 @@
             });
         }
         
-        // Shuttle (vitesse variable)
-        function shuttleAxis(axis, direction) {
-            const speed = parseInt(document.getElementById('shuttle-speed').value) || 5000;
-            const value = speed * direction;
+        // Configuration du jog/shuttle
+        function setupJogShuttle() {
+            const wheel = document.getElementById('jog-shuttle-wheel');
+            const knob = document.getElementById('jog-shuttle-knob');
             
-            // Envoyer la commande shuttle
-            fetch('/api/jog', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                    axis: axis,
-                    value: value
-                })
+            wheel.addEventListener('mousedown', function(e) {
+                if (!jogShuttleActive) return;
+                
+                jogShuttleIsDragging = true;
+                const rect = wheel.getBoundingClientRect();
+                const centerX = rect.left + rect.width / 2;
+                const centerY = rect.top + rect.height / 2;
+                
+                jogShuttleStartAngle = Math.atan2(e.clientY - centerY, e.clientX - centerX);
+                e.preventDefault();
             });
+            
+            document.addEventListener('mousemove', function(e) {
+                if (!jogShuttleActive || !jogShuttleIsDragging) return;
+                
+                const rect = wheel.getBoundingClientRect();
+                const centerX = rect.left + rect.width / 2;
+                const centerY = rect.top + rect.height / 2;
+                
+                const currentAngle = Math.atan2(e.clientY - centerY, e.clientX - centerX);
+                let deltaAngle = currentAngle - jogShuttleStartAngle;
+                
+                // Normaliser l'angle entre -π et π
+                if (deltaAngle > Math.PI) deltaAngle -= 2 * Math.PI;
+                if (deltaAngle < -Math.PI) deltaAngle += 2 * Math.PI;
+                
+                jogShuttleAngle += deltaAngle;
+                jogShuttleStartAngle = currentAngle;
+                
+                // Mettre à jour la position visuelle
+                updateJogShuttleVisual();
+                
+                // Envoyer la commande
+                sendJogShuttleCommand(deltaAngle);
+            });
+            
+            document.addEventListener('mouseup', function() {
+                if (jogShuttleIsDragging) {
+                    jogShuttleIsDragging = false;
+                    // Le contrôleur se remet au centre automatiquement
+                    resetJogShuttle();
+                }
+            });
+        }
+        
+        // Mettre à jour l'affichage visuel
+        function updateJogShuttleVisual() {
+            const knob = document.getElementById('jog-shuttle-knob');
+            const angle = jogShuttleAngle * 180 / Math.PI;
+            knob.style.transform = `translateX(-50%) rotate(${angle}deg)`;
+        }
+        
+        // Remettre le contrôleur au centre
+        function resetJogShuttle() {
+            jogShuttleAngle = 0;
+            updateJogShuttleVisual();
+        }
+        
+        // Envoyer la commande jog/shuttle
+        function sendJogShuttleCommand(deltaAngle) {
+            const mode = document.getElementById('jog-mode').value;
+            const value = parseInt(document.getElementById('jog-value').value) || 100;
+            
+            // Convertir l'angle en valeur de mouvement
+            const movement = Math.round(deltaAngle * value * 10); // Facteur d'amplification
+            
+            if (Math.abs(movement) > 1) { // Seuil minimum
+                // Pour l'instant, on contrôle PAN par défaut
+                // On pourrait ajouter un sélecteur d'axe
+                fetch('/api/jog', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        axis: 'pan',
+                        value: movement
+                    })
+                });
+            }
+        }
+        
+        // Démarrer le jog/shuttle
+        function startJogShuttle() {
+            jogShuttleActive = true;
+            const mode = document.getElementById('jog-mode').value;
+            document.getElementById('jog-shuttle-label').textContent = mode === 'jog' ? 'Jog Actif' : 'Shuttle Actif';
+            alert(`${mode === 'jog' ? 'Jog' : 'Shuttle'} activé! Tournez la molette pour contrôler PAN`);
+        }
+        
+        // Arrêter le jog/shuttle
+        function stopJogShuttle() {
+            jogShuttleActive = false;
+            jogShuttleIsDragging = false;
+            resetJogShuttle();
+            document.getElementById('jog-shuttle-label').textContent = 'Jog';
+            alert('Jog/Shuttle désactivé');
         }
         
         // Envoi de preset
