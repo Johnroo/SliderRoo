@@ -253,6 +253,12 @@
             border-radius: 3px;
         }
         
+        .config-checkbox {
+            width: 20px;
+            height: 20px;
+            margin-left: 10px;
+        }
+        
         .full-width {
             grid-column: 1 / -1;
         }
@@ -451,6 +457,9 @@
                         <span>Freq. envoi (ms):</span>
                         <input type="number" class="config-input" id="joystick-frequency" value="50" min="10" max="200">
                     </div>
+                    <div class="config-item">
+                        <button onclick="centerJoystick()" class="config-button">Centrer Joystick</button>
+                    </div>
                 </div>
             </div>
             
@@ -559,6 +568,146 @@
                     <div class="config-item">
                         <span>SLIDE:</span>
                         <input type="number" class="config-input" id="slide-microsteps" value="8" min="1" max="256">
+                    </div>
+                </div>
+                
+                <div class="config-section">
+                    <h3>Vitesse Max (Hz)</h3>
+                    <div class="config-item">
+                        <span>PAN:</span>
+                        <input type="number" class="config-input" id="pan-maxspeed" value="2000" min="100" max="10000">
+                    </div>
+                    <div class="config-item">
+                        <span>TILT:</span>
+                        <input type="number" class="config-input" id="tilt-maxspeed" value="2000" min="100" max="10000">
+                    </div>
+                    <div class="config-item">
+                        <span>ZOOM:</span>
+                        <input type="number" class="config-input" id="zoom-maxspeed" value="2000" min="100" max="10000">
+                    </div>
+                    <div class="config-item">
+                        <span>SLIDE:</span>
+                        <input type="number" class="config-input" id="slide-maxspeed" value="2000" min="100" max="10000">
+                    </div>
+                </div>
+                
+                <div class="config-section">
+                    <h3>Accélération Max</h3>
+                    <div class="config-item">
+                        <span>PAN:</span>
+                        <input type="number" class="config-input" id="pan-maxaccel" value="2000" min="100" max="20000">
+                    </div>
+                    <div class="config-item">
+                        <span>TILT:</span>
+                        <input type="number" class="config-input" id="tilt-maxaccel" value="2000" min="100" max="20000">
+                    </div>
+                    <div class="config-item">
+                        <span>ZOOM:</span>
+                        <input type="number" class="config-input" id="zoom-maxaccel" value="2000" min="100" max="20000">
+                    </div>
+                    <div class="config-item">
+                        <span>SLIDE:</span>
+                        <input type="number" class="config-input" id="slide-maxaccel" value="2000" min="100" max="20000">
+                    </div>
+                </div>
+                
+                <div class="config-section">
+                    <h3>Options TMC2209 - CoolStep</h3>
+                    <div class="config-item">
+                        <span>PAN:</span>
+                        <input type="checkbox" class="config-checkbox" id="pan-coolstep">
+                    </div>
+                    <div class="config-item">
+                        <span>TILT:</span>
+                        <input type="checkbox" class="config-checkbox" id="tilt-coolstep">
+                    </div>
+                    <div class="config-item">
+                        <span>ZOOM:</span>
+                        <input type="checkbox" class="config-checkbox" id="zoom-coolstep">
+                    </div>
+                    <div class="config-item">
+                        <span>SLIDE:</span>
+                        <input type="checkbox" class="config-checkbox" id="slide-coolstep">
+                    </div>
+                </div>
+                
+                <div class="config-section">
+                    <h3>Options TMC2209 - SpreadCycle</h3>
+                    <div class="config-item">
+                        <span>PAN:</span>
+                        <input type="checkbox" class="config-checkbox" id="pan-spreadcycle">
+                    </div>
+                    <div class="config-item">
+                        <span>TILT:</span>
+                        <input type="checkbox" class="config-checkbox" id="tilt-spreadcycle">
+                    </div>
+                    <div class="config-item">
+                        <span>ZOOM:</span>
+                        <input type="checkbox" class="config-checkbox" id="zoom-spreadcycle">
+                    </div>
+                    <div class="config-item">
+                        <span>SLIDE:</span>
+                        <input type="checkbox" class="config-checkbox" id="slide-spreadcycle">
+                    </div>
+                </div>
+                
+                <div class="config-section">
+                    <h3>Options TMC2209 - StealthChop</h3>
+                    <div class="config-item">
+                        <span>PAN:</span>
+                        <input type="checkbox" class="config-checkbox" id="pan-stealthchop">
+                    </div>
+                    <div class="config-item">
+                        <span>TILT:</span>
+                        <input type="checkbox" class="config-checkbox" id="tilt-stealthchop">
+                    </div>
+                    <div class="config-item">
+                        <span>ZOOM:</span>
+                        <input type="checkbox" class="config-checkbox" id="zoom-stealthchop">
+                    </div>
+                    <div class="config-item">
+                        <span>SLIDE:</span>
+                        <input type="checkbox" class="config-checkbox" id="slide-stealthchop">
+                    </div>
+                </div>
+                
+                <div class="config-section">
+                    <h3>Options TMC2209 - StallGuard</h3>
+                    <div class="config-item">
+                        <span>PAN:</span>
+                        <input type="checkbox" class="config-checkbox" id="pan-stallguard">
+                    </div>
+                    <div class="config-item">
+                        <span>TILT:</span>
+                        <input type="checkbox" class="config-checkbox" id="tilt-stallguard">
+                    </div>
+                    <div class="config-item">
+                        <span>ZOOM:</span>
+                        <input type="checkbox" class="config-checkbox" id="zoom-stallguard">
+                    </div>
+                    <div class="config-item">
+                        <span>SLIDE:</span>
+                        <input type="checkbox" class="config-checkbox" id="slide-stallguard">
+                    </div>
+                </div>
+                
+                <div class="config-section">
+                    <h3>StallGuard Threshold</h3>
+                    <div class="config-item">
+                        <span>PAN:</span>
+                        <input type="number" class="config-input" id="pan-stallguard-threshold" value="64" min="0" max="255">
+                    </div>
+                    <div class="config-item">
+                        <span>TILT:</span>
+                        <input type="number" class="config-input" id="tilt-stallguard-threshold" value="64" min="0" max="255">
+                    </div>
+                    <div class="config-item">
+                        <span>ZOOM:</span>
+                        <input type="number" class="config-input" id="zoom-stallguard-threshold" value="64" min="0" max="255">
+                    </div>
+                    <div class="config-item">
+                        <span>SLIDE:</span>
+                        <input type="number" class="config-input" id="slide-stallguard-threshold" value="64" min="0" max="255">
                     </div>
                 </div>
             </div>
@@ -714,10 +863,9 @@
             document.addEventListener('mouseup', function() {
                 if (isDragging) {
                     isDragging = false;
-                    // Recentrer le joystick
-                    joystickPosition.x = 0;
-                    joystickPosition.y = 0;
-                    joystickKnob.style.transform = 'translate(-50%, -50%)';
+                    // Garder le joystick où il est (ne pas recentrer)
+                    // joystickPosition.x et joystickPosition.y restent inchangés
+                    // joystickKnob reste à sa position actuelle
                 }
             });
         }
@@ -739,8 +887,8 @@
                             'Content-Type': 'application/json',
                         },
                         body: JSON.stringify({
-                            pan: Math.round(joystickPosition.x * sensitivity),
-                            tilt: Math.round(joystickPosition.y * sensitivity),
+                            pan: joystickPosition.x,  // -1 à +1
+                            tilt: joystickPosition.y, // -1 à +1
                             zoom: 0,
                             slide: 0
                         })
@@ -761,12 +909,34 @@
                 joystickInterval = null;
             }
             
-            // Recentrer le joystick
+            // Garder le joystick où il est (ne pas recentrer)
+            // joystickPosition.x et joystickPosition.y restent inchangés
+            // Le knob reste à sa position actuelle
+            
+            alert('Joystick désactivé');
+        }
+        
+        // Centrer le joystick manuellement
+        function centerJoystick() {
             joystickPosition.x = 0;
             joystickPosition.y = 0;
             document.getElementById('joystick-knob').style.transform = 'translate(-50%, -50%)';
             
-            alert('Joystick désactivé');
+            // Envoyer une commande pour remettre les offsets à 0
+            fetch('/api/joystick', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    pan: 0,
+                    tilt: 0,
+                    zoom: 0,
+                    slide: 0
+                })
+            });
+            
+            console.log('Joystick recentré');
         }
         
         // Jog (ajustements fins)
@@ -1039,6 +1209,8 @@
             axes.forEach((axis, index) => {
                 const current = document.getElementById(`${axis}-current`).value;
                 const microsteps = document.getElementById(`${axis}-microsteps`).value;
+                const maxspeed = document.getElementById(`${axis}-maxspeed`).value;
+                const maxaccel = document.getElementById(`${axis}-maxaccel`).value;
                 
                 // Envoyer courant
                 fetch(`/api/config/${axis}/current`, {
@@ -1057,9 +1229,81 @@
                     },
                     body: JSON.stringify({ value: parseInt(microsteps) })
                 });
+                
+                // Envoyer vitesse max
+                fetch(`/api/config/${axis}/maxspeed`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ value: parseInt(maxspeed) })
+                });
+                
+                // Envoyer accélération max
+                fetch(`/api/config/${axis}/maxaccel`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ value: parseInt(maxaccel) })
+                });
             });
             
-            alert('Configuration moteurs appliquée!');
+            // Envoyer options TMC individuelles par axe
+            axes.forEach((axis, index) => {
+                const coolstep = document.getElementById(`${axis}-coolstep`).checked;
+                const spreadcycle = document.getElementById(`${axis}-spreadcycle`).checked;
+                const stealthchop = document.getElementById(`${axis}-stealthchop`).checked;
+                const stallguard = document.getElementById(`${axis}-stallguard`).checked;
+                const stallguardThreshold = document.getElementById(`${axis}-stallguard-threshold`).value;
+                
+                // CoolStep
+                fetch(`/api/tmc/${axis}/coolstep`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ value: coolstep ? 1 : 0 })
+                });
+                
+                // SpreadCycle
+                fetch(`/api/tmc/${axis}/spreadcycle`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ value: spreadcycle ? 1 : 0 })
+                });
+                
+                // StealthChop
+                fetch(`/api/tmc/${axis}/stealthchop`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ value: stealthchop ? 1 : 0 })
+                });
+                
+                // StallGuard
+                fetch(`/api/tmc/${axis}/stallguard`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ value: stallguard ? 1 : 0 })
+                });
+                
+                // StallGuard Threshold
+                fetch(`/api/tmc/${axis}/stallguard_threshold`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ value: parseInt(stallguardThreshold) })
+                });
+            });
+            
+            alert('Configuration moteurs complète appliquée!');
         }
         
         // Sauvegarde/chargement config
