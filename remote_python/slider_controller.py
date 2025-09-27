@@ -28,13 +28,13 @@ motor_limits = [
     {"min": 0, "max": 100000}      # SLIDE
 ]
 
-# Presets sauvegardés
+# Presets sauvegardés (positions + durée en secondes)
 presets = {
-    "home": [0, 0, 0, 0],
-    "wide": [0, 0, 0, 50000],
-    "close": [0, 0, 20000, 0],
-    "left": [-3000, 0, 0, 0],
-    "right": [3000, 0, 0, 0]
+    "home": [0, 0, 0, 0, 3.0],
+    "wide": [0, 0, 0, 50000, 5.0],
+    "close": [0, 0, 20000, 0, 4.0],
+    "left": [-3000, 0, 0, 0, 3.0],
+    "right": [3000, 0, 0, 0, 3.0]
 }
 
 # Configuration moteurs
@@ -195,9 +195,12 @@ def manage_presets():
         data = request.json
         name = data.get('name')
         positions = data.get('positions')
+        duration = data.get('duration', 5.0)  # Durée par défaut
         
         if name and positions:
-            presets[name] = positions
+            # Ajouter la durée comme 5ème paramètre
+            preset_data = positions + [duration]
+            presets[name] = preset_data
             return jsonify({"status": "success", "presets": presets})
     
     return jsonify({"status": "error", "message": "Invalid data"})

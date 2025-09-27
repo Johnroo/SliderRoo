@@ -342,15 +342,23 @@
                 <h2>💾 Presets</h2>
                 
                 <div class="preset-grid">
-                    <button class="preset-btn" onclick="loadPreset('home')">🏠 Home</button>
-                    <button class="preset-btn" onclick="loadPreset('wide')">📷 Wide</button>
-                    <button class="preset-btn" onclick="loadPreset('close')">🔍 Close</button>
-                    <button class="preset-btn" onclick="loadPreset('left')">⬅️ Left</button>
-                    <button class="preset-btn" onclick="loadPreset('right')">➡️ Right</button>
+                    <button class="preset-btn" onclick="loadPreset('home')">🏠 Home (3s)</button>
+                    <button class="preset-btn" onclick="loadPreset('wide')">📷 Wide (5s)</button>
+                    <button class="preset-btn" onclick="loadPreset('close')">🔍 Close (4s)</button>
+                    <button class="preset-btn" onclick="loadPreset('left')">⬅️ Left (3s)</button>
+                    <button class="preset-btn" onclick="loadPreset('right')">➡️ Right (3s)</button>
+                </div>
+                
+                <div class="config-section">
+                    <h3>Durée du mouvement (secondes)</h3>
+                    <div class="config-item">
+                        <span>Durée:</span>
+                        <input type="number" class="config-input" id="preset-duration" value="5.0" min="0.5" max="30.0" step="0.1">
+                    </div>
                 </div>
                 
                 <div class="control-buttons">
-                    <button class="btn btn-success" onclick="saveCurrentPreset()">💾 Sauvegarder</button>
+                    <button class="btn btn-success" onclick="saveCurrentPreset()">💾 Sauvegarder Preset</button>
                     <button class="btn btn-primary" onclick="loadConfig()">📥 Charger Config</button>
                     <button class="btn btn-success" onclick="saveConfig()">💾 Sauvegarder Config</button>
                 </div>
@@ -504,7 +512,7 @@
         
         // Envoi de preset
         function sendPreset() {
-            const duration = 5.0; // Durée par défaut
+            const duration = parseFloat(document.getElementById('preset-duration').value) || 5.0;
             
             fetch('/api/preset', {
                 method: 'POST',
@@ -519,7 +527,7 @@
             .then(response => response.json())
             .then(data => {
                 if (data.status === 'success') {
-                    console.log('Preset envoyé:', currentPositions);
+                    console.log('Preset envoyé:', currentPositions, 'durée:', duration);
                 } else {
                     console.error('Erreur:', data.message);
                 }
@@ -529,7 +537,10 @@
         // Chargement de preset
         function loadPreset(presetName) {
             if (presets[presetName]) {
-                const positions = presets[presetName];
+                const presetData = presets[presetName];
+                const positions = presetData.slice(0, 4); // 4 premières valeurs
+                const duration = presetData[4] || 5.0; // 5ème valeur (durée)
+                
                 currentPositions = [...positions];
                 
                 // Mettre à jour les sliders
@@ -542,6 +553,9 @@
                     valueDisplay.textContent = positions[index];
                 });
                 
+                // Mettre à jour la durée
+                document.getElementById('preset-duration').value = duration;
+                
                 // Envoyer le preset
                 sendPreset();
             }
@@ -551,6 +565,8 @@
         function saveCurrentPreset() {
             const name = prompt('Nom du preset:');
             if (name) {
+                const duration = parseFloat(document.getElementById('preset-duration').value) || 5.0;
+                
                 fetch('/api/presets', {
                     method: 'POST',
                     headers: {
@@ -558,14 +574,15 @@
                     },
                     body: JSON.stringify({
                         name: name,
-                        positions: currentPositions
+                        positions: currentPositions,
+                        duration: duration
                     })
                 })
                 .then(response => response.json())
                 .then(data => {
                     if (data.status === 'success') {
                         presets = data.presets;
-                        alert(`Preset "${name}" sauvegardé!`);
+                        alert(`Preset "${name}" sauvegardé avec durée ${duration}s!`);
                     }
                 });
             }
