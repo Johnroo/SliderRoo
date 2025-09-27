@@ -355,6 +355,7 @@
                 
                 <div class="control-buttons">
                     <button class="btn btn-success" onclick="saveCurrentPreset()">💾 Sauvegarder Preset</button>
+                    <button class="btn btn-danger" onclick="deletePreset()">🗑️ Supprimer Preset</button>
                     <button class="btn btn-primary" onclick="loadConfig()">📥 Charger Config</button>
                     <button class="btn btn-success" onclick="saveConfig()">💾 Sauvegarder Config</button>
                 </div>
@@ -583,6 +584,55 @@
                         alert(`Preset "${name}" sauvegardé avec durée ${duration}s!`);
                     }
                 });
+            }
+        }
+        
+        // Suppression d'un preset
+        function deletePreset() {
+            // Filtrer les presets personnalisés (pas les presets par défaut)
+            const defaultPresets = ['home', 'wide', 'close', 'left', 'right'];
+            const customPresets = Object.keys(presets).filter(name => !defaultPresets.includes(name));
+            
+            if (customPresets.length === 0) {
+                alert('Aucun preset personnalisé à supprimer');
+                return;
+            }
+            
+            // Créer une liste pour la sélection
+            let presetList = 'Presets personnalisés disponibles:\n\n';
+            customPresets.forEach((name, index) => {
+                presetList += `${index + 1}. ${name}\n`;
+            });
+            
+            const selection = prompt(`${presetList}\nEntrez le numéro du preset à supprimer:`);
+            const index = parseInt(selection) - 1;
+            
+            if (index >= 0 && index < customPresets.length) {
+                const presetName = customPresets[index];
+                
+                if (confirm(`Êtes-vous sûr de vouloir supprimer le preset "${presetName}" ?`)) {
+                    fetch('/api/presets', {
+                        method: 'DELETE',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            name: presetName
+                        })
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.status === 'success') {
+                            presets = data.presets;
+                            updatePresetButtons(); // Mettre à jour les boutons
+                            alert(`Preset "${presetName}" supprimé!`);
+                        } else {
+                            alert(`Erreur: ${data.message}`);
+                        }
+                    });
+                }
+            } else if (selection !== null) {
+                alert('Numéro invalide');
             }
         }
         

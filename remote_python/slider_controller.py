@@ -185,7 +185,7 @@ def home_slide():
         return jsonify({"status": "success"})
     return jsonify({"status": "error", "message": "OSC client not initialized"})
 
-@app.route('/api/presets', methods=['GET', 'POST'])
+@app.route('/api/presets', methods=['GET', 'POST', 'DELETE'])
 def manage_presets():
     """Gestion des presets"""
     if request.method == 'GET':
@@ -202,6 +202,21 @@ def manage_presets():
             preset_data = positions + [duration]
             presets[name] = preset_data
             return jsonify({"status": "success", "presets": presets})
+    
+    elif request.method == 'DELETE':
+        data = request.json
+        name = data.get('name')
+        
+        if name and name in presets:
+            # Ne pas supprimer les presets par défaut
+            default_presets = ['home', 'wide', 'close', 'left', 'right']
+            if name in default_presets:
+                return jsonify({"status": "error", "message": "Cannot delete default preset"})
+            
+            del presets[name]
+            return jsonify({"status": "success", "presets": presets})
+        else:
+            return jsonify({"status": "error", "message": "Preset not found"})
     
     return jsonify({"status": "error", "message": "Invalid data"})
 
