@@ -337,6 +337,32 @@
                 </div>
             </div>
             
+            <!-- Joystick pour contrôle temps réel -->
+            <div class="panel">
+                <h2>🎮 Contrôle Temps Réel</h2>
+                
+                <div class="joystick-area" id="joystick-area">
+                    <div class="joystick-knob" id="joystick-knob"></div>
+                </div>
+                
+                <div class="control-buttons">
+                    <button class="btn btn-success" onclick="startJoystick()">▶️ Démarrer Joystick</button>
+                    <button class="btn btn-danger" onclick="stopJoystick()">⏹️ Arrêter Joystick</button>
+                </div>
+                
+                <div class="config-section">
+                    <h3>Paramètres Joystick</h3>
+                    <div class="config-item">
+                        <span>Sensibilité:</span>
+                        <input type="number" class="config-input" id="joystick-sensitivity" value="100" min="10" max="1000">
+                    </div>
+                    <div class="config-item">
+                        <span>Freq. envoi (ms):</span>
+                        <input type="number" class="config-input" id="joystick-frequency" value="50" min="10" max="200">
+                    </div>
+                </div>
+            </div>
+            
             <!-- Presets -->
             <div class="panel">
                 <h2>💾 Presets</h2>
@@ -482,11 +508,15 @@
         // État global
         let currentPositions = [0, 0, 0, 0];
         let presets = {{ presets | tojson }};
+        let joystickActive = false;
+        let joystickInterval = null;
+        let joystickPosition = { x: 0, y: 0 };
         
         // Initialisation
         document.addEventListener('DOMContentLoaded', function() {
             updateStatus();
             setupSliders();
+            setupJoystick();
             updateSliderLimits();
             updateConfigFields();
             updatePresetButtons();
@@ -506,6 +536,103 @@
                     currentPositions[index] = value;
                 });
             });
+        }
+        
+        // Configuration du joystick
+        function setupJoystick() {
+            const joystickArea = document.getElementById('joystick-area');
+            const joystickKnob = document.getElementById('joystick-knob');
+            let isDragging = false;
+            
+            joystickKnob.addEventListener('mousedown', function(e) {
+                isDragging = true;
+                e.preventDefault();
+            });
+            
+            document.addEventListener('mousemove', function(e) {
+                if (isDragging) {
+                    const rect = joystickArea.getBoundingClientRect();
+                    const centerX = rect.left + rect.width / 2;
+                    const centerY = rect.top + rect.height / 2;
+                    
+                    const deltaX = e.clientX - centerX;
+                    const deltaY = e.clientY - centerY;
+                    
+                    const distance = Math.sqrt(deltaX * deltaX + deltaY * deltaY);
+                    const maxDistance = rect.width / 2 - 20; // 20px de marge
+                    
+                    if (distance <= maxDistance) {
+                        joystickPosition.x = deltaX / maxDistance;
+                        joystickPosition.y = deltaY / maxDistance;
+                    } else {
+                        const angle = Math.atan2(deltaY, deltaX);
+                        joystickPosition.x = Math.cos(angle);
+                        joystickPosition.y = Math.sin(angle);
+                    }
+                    
+                    // Mettre à jour la position visuelle
+                    const knobX = joystickPosition.x * maxDistance;
+                    const knobY = joystickPosition.y * maxDistance;
+                    joystickKnob.style.transform = `translate(calc(-50% + ${knobX}px), calc(-50% + ${knobY}px))`;
+                }
+            });
+            
+            document.addEventListener('mouseup', function() {
+                if (isDragging) {
+                    isDragging = false;
+                    // Recentrer le joystick
+                    joystickPosition.x = 0;
+                    joystickPosition.y = 0;
+                    joystickKnob.style.transform = 'translate(-50%, -50%)';
+                }
+            });
+        }
+        
+        // Démarrer le joystick
+        function startJoystick() {
+            if (joystickActive) return;
+            
+            joystickActive = true;
+            const sensitivity = parseInt(document.getElementById('joystick-sensitivity').value);
+            const frequency = parseInt(document.getElementById('joystick-frequency').value);
+            
+            joystickInterval = setInterval(() => {
+                if (joystickPosition.x !== 0 || joystickPosition.y !== 0) {
+                    // Envoyer les commandes joystick
+                    fetch('/api/joystick', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            pan: Math.round(joystickPosition.x * sensitivity),
+                            tilt: Math.round(joystickPosition.y * sensitivity),
+                            zoom: 0,
+                            slide: 0
+                        })
+                    });
+                }
+            }, frequency);
+            
+            alert('Joystick activé! Utilisez la souris pour contrôler PAN/TILT');
+        }
+        
+        // Arrêter le joystick
+        function stopJoystick() {
+            if (!joystickActive) return;
+            
+            joystickActive = false;
+            if (joystickInterval) {
+                clearInterval(joystickInterval);
+                joystickInterval = null;
+            }
+            
+            // Recentrer le joystick
+            joystickPosition.x = 0;
+            joystickPosition.y = 0;
+            document.getElementById('joystick-knob').style.transform = 'translate(-50%, -50%)';
+            
+            alert('Joystick désactivé');
         }
         
         // Envoi de preset
