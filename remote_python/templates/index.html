@@ -341,12 +341,8 @@
             <div class="panel">
                 <h2>💾 Presets</h2>
                 
-                <div class="preset-grid">
-                    <button class="preset-btn" onclick="loadPreset('home')">🏠 Home</button>
-                    <button class="preset-btn" onclick="loadPreset('wide')">📷 Wide</button>
-                    <button class="preset-btn" onclick="loadPreset('close')">🔍 Close</button>
-                    <button class="preset-btn" onclick="loadPreset('left')">⬅️ Left</button>
-                    <button class="preset-btn" onclick="loadPreset('right')">➡️ Right</button>
+                <div class="preset-grid" id="preset-grid">
+                    <!-- Les presets seront générés dynamiquement -->
                 </div>
                 
                 <div class="config-section">
@@ -492,6 +488,7 @@
             setupSliders();
             updateSliderLimits();
             updateConfigFields();
+            updatePresetButtons();
             setInterval(updateStatus, 1000);
         });
         
@@ -582,6 +579,7 @@
                 .then(data => {
                     if (data.status === 'success') {
                         presets = data.presets;
+                        updatePresetButtons(); // Mettre à jour les boutons
                         alert(`Preset "${name}" sauvegardé avec durée ${duration}s!`);
                     }
                 });
@@ -751,6 +749,32 @@
             });
         }
         
+        // Mise à jour des boutons presets
+        function updatePresetButtons() {
+            const presetGrid = document.getElementById('preset-grid');
+            presetGrid.innerHTML = '';
+            
+            // Icônes par défaut pour les presets
+            const icons = {
+                'home': '🏠',
+                'wide': '📷',
+                'close': '🔍',
+                'left': '⬅️',
+                'right': '➡️'
+            };
+            
+            Object.keys(presets).forEach(presetName => {
+                const button = document.createElement('button');
+                button.className = 'preset-btn';
+                button.onclick = () => loadPreset(presetName);
+                
+                const icon = icons[presetName] || '💾';
+                button.textContent = `${icon} ${presetName.charAt(0).toUpperCase() + presetName.slice(1)}`;
+                
+                presetGrid.appendChild(button);
+            });
+        }
+        
         // Mise à jour du statut
         function updateStatus() {
             fetch('/api/status')
@@ -769,6 +793,12 @@
                 document.getElementById('pos-tilt').textContent = data.motor_positions[1];
                 document.getElementById('pos-zoom').textContent = data.motor_positions[2];
                 document.getElementById('pos-slide').textContent = data.motor_positions[3];
+                
+                // Mettre à jour les presets si ils ont changé
+                if (JSON.stringify(data.presets) !== JSON.stringify(presets)) {
+                    presets = data.presets;
+                    updatePresetButtons();
+                }
             })
             .catch(error => {
                 console.error('Erreur de mise à jour:', error);
