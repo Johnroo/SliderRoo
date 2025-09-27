@@ -226,6 +226,6 @@ if __name__ == '__main__':
     
     print("🎬 SliderRoo Controller démarré")
     print(f"📡 Communication OSC: {ESP32_IP}:{ESP32_PORT}")
-    print("🌐 Interface web: http://localhost:5002")
+    print("🌐 Interface web: http://localhost:8080")
     
-    app.run(debug=True, host='0.0.0.0', port=5002)
+    app.run(debug=True, host='0.0.0.0', port=8080)

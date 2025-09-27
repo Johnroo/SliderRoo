@@ -407,6 +407,70 @@
                 <button class="btn btn-primary" onclick="applyMotorConfig()">⚙️ Appliquer Config</button>
             </div>
         </div>
+        
+        <!-- Configuration des limites -->
+        <div class="panel full-width">
+            <h2>📏 Configuration des Limites (Steps)</h2>
+            
+            <div class="grid">
+                <div class="config-section">
+                    <h3>Limites PAN</h3>
+                    <div class="config-item">
+                        <span>Min:</span>
+                        <input type="number" class="config-input" id="pan-limit-min" value="-5000" min="-100000" max="0">
+                    </div>
+                    <div class="config-item">
+                        <span>Max:</span>
+                        <input type="number" class="config-input" id="pan-limit-max" value="5000" min="0" max="100000">
+                    </div>
+                    <button class="btn btn-warning" onclick="setLimits('pan')">📏 Appliquer Limites PAN</button>
+                </div>
+                
+                <div class="config-section">
+                    <h3>Limites TILT</h3>
+                    <div class="config-item">
+                        <span>Min:</span>
+                        <input type="number" class="config-input" id="tilt-limit-min" value="-3000" min="-100000" max="0">
+                    </div>
+                    <div class="config-item">
+                        <span>Max:</span>
+                        <input type="number" class="config-input" id="tilt-limit-max" value="3000" min="0" max="100000">
+                    </div>
+                    <button class="btn btn-warning" onclick="setLimits('tilt')">📏 Appliquer Limites TILT</button>
+                </div>
+                
+                <div class="config-section">
+                    <h3>Limites ZOOM</h3>
+                    <div class="config-item">
+                        <span>Min:</span>
+                        <input type="number" class="config-input" id="zoom-limit-min" value="0" min="-100000" max="0">
+                    </div>
+                    <div class="config-item">
+                        <span>Max:</span>
+                        <input type="number" class="config-input" id="zoom-limit-max" value="20000" min="0" max="100000">
+                    </div>
+                    <button class="btn btn-warning" onclick="setLimits('zoom')">📏 Appliquer Limites ZOOM</button>
+                </div>
+                
+                <div class="config-section">
+                    <h3>Limites SLIDE</h3>
+                    <div class="config-item">
+                        <span>Min:</span>
+                        <input type="number" class="config-input" id="slide-limit-min" value="0" min="-100000" max="0">
+                    </div>
+                    <div class="config-item">
+                        <span>Max:</span>
+                        <input type="number" class="config-input" id="slide-limit-max" value="100000" min="0" max="1000000">
+                    </div>
+                    <button class="btn btn-warning" onclick="setLimits('slide')">📏 Appliquer Limites SLIDE</button>
+                </div>
+            </div>
+            
+            <div class="control-buttons">
+                <button class="btn btn-success" onclick="saveAllConfig()">💾 Sauvegarder Toute la Config</button>
+                <button class="btn btn-primary" onclick="loadAllConfig()">📥 Charger Toute la Config</button>
+            </div>
+        </div>
     </div>
 
     <script>
@@ -418,6 +482,8 @@
         document.addEventListener('DOMContentLoaded', function() {
             updateStatus();
             setupSliders();
+            updateSliderLimits();
+            updateConfigFields();
             setInterval(updateStatus, 1000);
         });
         
@@ -568,6 +634,104 @@
                     }
                 });
             }
+        }
+        
+        // Configuration des limites
+        function setLimits(axis) {
+            const minLimit = document.getElementById(`${axis}-limit-min`).value;
+            const maxLimit = document.getElementById(`${axis}-limit-max`).value;
+            
+            fetch(`/api/limits/${axis}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    min: parseInt(minLimit),
+                    max: parseInt(maxLimit)
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    alert(`Limites ${axis.toUpperCase()} appliquées: ${minLimit} à ${maxLimit}`);
+                    // Mettre à jour les sliders avec les nouvelles limites
+                    updateSliderLimits();
+                } else {
+                    alert('Erreur lors de l\'application des limites');
+                }
+            });
+        }
+        
+        // Mise à jour des limites des sliders
+        function updateSliderLimits() {
+            fetch('/api/status')
+            .then(response => response.json())
+            .then(data => {
+                const sliders = ['pan', 'tilt', 'zoom', 'slide'];
+                sliders.forEach((axis, index) => {
+                    const slider = document.getElementById(`${axis}-slider`);
+                    const limits = data.motor_limits[index];
+                    slider.min = limits.min;
+                    slider.max = limits.max;
+                });
+            });
+        }
+        
+        // Sauvegarde complète de la configuration
+        function saveAllConfig() {
+            if (confirm('Sauvegarder toute la configuration sur l\'ESP32?')) {
+                fetch('/api/save', { method: 'POST' })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        alert('Configuration complète sauvegardée sur l\'ESP32!');
+                    } else {
+                        alert('Erreur lors de la sauvegarde');
+                    }
+                });
+            }
+        }
+        
+        // Chargement complet de la configuration
+        function loadAllConfig() {
+            if (confirm('Charger toute la configuration depuis l\'ESP32?')) {
+                fetch('/api/load', { method: 'POST' })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        alert('Configuration complète chargée depuis l\'ESP32!');
+                        updateStatus();
+                        updateSliderLimits();
+                        // Mettre à jour les champs de configuration
+                        updateConfigFields();
+                    } else {
+                        alert('Erreur lors du chargement');
+                    }
+                });
+            }
+        }
+        
+        // Mise à jour des champs de configuration
+        function updateConfigFields() {
+            fetch('/api/status')
+            .then(response => response.json())
+            .then(data => {
+                // Mettre à jour les limites
+                const axes = ['pan', 'tilt', 'zoom', 'slide'];
+                axes.forEach((axis, index) => {
+                    const limits = data.motor_limits[index];
+                    document.getElementById(`${axis}-limit-min`).value = limits.min;
+                    document.getElementById(`${axis}-limit-max`).value = limits.max;
+                });
+                
+                // Mettre à jour la configuration moteur
+                const config = data.motor_config;
+                axes.forEach((axis, index) => {
+                    document.getElementById(`${axis}-current`).value = config.current[index];
+                    document.getElementById(`${axis}-microsteps`).value = config.microsteps[index];
+                });
+            });
         }
         
         // Mise à jour du statut
